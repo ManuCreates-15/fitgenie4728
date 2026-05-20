@@ -165,6 +165,47 @@ export const GetProgressSummaryResponse = zod.object({
 
 
 /**
+ * @summary Generate a personalized Indian diet plan
+ */
+export const GenerateIndianDietPlanBody = zod.object({
+  "weightKg": zod.number(),
+  "goal": zod.enum(['muscle_gain', 'fat_loss', 'maintenance']),
+  "budget": zod.enum(['low', 'medium', 'high']),
+  "dietType": zod.enum(['vegetarian', 'eggetarian', 'non_vegetarian'])
+})
+
+export const GenerateIndianDietPlanResponse = zod.object({
+  "goal": zod.string(),
+  "dietType": zod.string(),
+  "budget": zod.string(),
+  "meals": zod.array(zod.object({
+  "name": zod.string(),
+  "time": zod.string(),
+  "items": zod.array(zod.object({
+  "name": zod.string(),
+  "quantity": zod.string(),
+  "protein": zod.number(),
+  "calories": zod.number(),
+  "carbs": zod.number(),
+  "fat": zod.number()
+})),
+  "totalProtein": zod.number(),
+  "totalCalories": zod.number(),
+  "totalCarbs": zod.number(),
+  "totalFat": zod.number()
+})),
+  "dailyTotals": zod.object({
+  "calories": zod.number(),
+  "protein": zod.number(),
+  "carbs": zod.number(),
+  "fat": zod.number()
+}),
+  "tips": zod.array(zod.string()),
+  "shoppingList": zod.array(zod.string())
+})
+
+
+/**
  * @summary Delete a progress entry
  */
 export const DeleteProgressEntryParams = zod.object({

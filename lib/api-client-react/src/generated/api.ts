@@ -24,6 +24,8 @@ import type {
   BmiResult,
   CalorieInput,
   CalorieResult,
+  DietInput,
+  DietPlan,
   GetProgressEntriesParams,
   GetProgressSummaryParams,
   HealthStatus,
@@ -574,6 +576,77 @@ export function useGetProgressSummary<TData = Awaited<ReturnType<typeof getProgr
 
 
 
+
+export const getGenerateIndianDietPlanUrl = () => {
+
+
+
+
+  return `/api/diet/indian`
+}
+
+/**
+ * @summary Generate a personalized Indian diet plan
+ */
+export const generateIndianDietPlan = async (dietInput: DietInput, options?: RequestInit): Promise<DietPlan> => {
+
+  return customFetch<DietPlan>(getGenerateIndianDietPlanUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      dietInput,)
+  }
+);}
+
+
+
+
+export const getGenerateIndianDietPlanMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateIndianDietPlan>>, TError,{data: BodyType<DietInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof generateIndianDietPlan>>, TError,{data: BodyType<DietInput>}, TContext> => {
+
+const mutationKey = ['generateIndianDietPlan'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof generateIndianDietPlan>>, {data: BodyType<DietInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  generateIndianDietPlan(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GenerateIndianDietPlanMutationResult = NonNullable<Awaited<ReturnType<typeof generateIndianDietPlan>>>
+    export type GenerateIndianDietPlanMutationBody = BodyType<DietInput>
+    export type GenerateIndianDietPlanMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Generate a personalized Indian diet plan
+ */
+export const useGenerateIndianDietPlan = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateIndianDietPlan>>, TError,{data: BodyType<DietInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof generateIndianDietPlan>>,
+        TError,
+        {data: BodyType<DietInput>},
+        TContext
+      > => {
+      return useMutation(getGenerateIndianDietPlanMutationOptions(options));
+    }
 
 export const getDeleteProgressEntryUrl = (id: number,) => {
 

@@ -15,6 +15,8 @@ tags:
     description: BMI and calorie calculations
   - name: progress
     description: Daily progress tracking
+  - name: diet
+    description: Indian diet plan generation
 paths:
   /healthz:
     get:
@@ -147,6 +149,25 @@ paths:
               schema:
                 $ref: "#/components/schemas/ProgressSummary"
 
+  /diet/indian:
+    post:
+      operationId: generateIndianDietPlan
+      tags: [diet]
+      summary: Generate a personalized Indian diet plan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DietInput"
+      responses:
+        "200":
+          description: Generated Indian diet plan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DietPlan"
+
   /progress/{id}:
     delete:
       operationId: deleteProgressEntry
@@ -164,6 +185,95 @@ paths:
 
 components:
   schemas:
+    DietInput:
+      type: object
+      required: [weightKg, goal, budget, dietType]
+      properties:
+        weightKg:
+          type: number
+        goal:
+          type: string
+          enum: [muscle_gain, fat_loss, maintenance]
+        budget:
+          type: string
+          enum: [low, medium, high]
+        dietType:
+          type: string
+          enum: [vegetarian, eggetarian, non_vegetarian]
+
+    FoodItem:
+      type: object
+      required: [name, quantity, protein, calories, carbs, fat]
+      properties:
+        name:
+          type: string
+        quantity:
+          type: string
+        protein:
+          type: number
+        calories:
+          type: number
+        carbs:
+          type: number
+        fat:
+          type: number
+
+    Meal:
+      type: object
+      required: [name, time, items, totalProtein, totalCalories, totalCarbs, totalFat]
+      properties:
+        name:
+          type: string
+        time:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/FoodItem"
+        totalProtein:
+          type: number
+        totalCalories:
+          type: number
+        totalCarbs:
+          type: number
+        totalFat:
+          type: number
+
+    DietPlan:
+      type: object
+      required: [goal, dietType, budget, meals, dailyTotals, tips, shoppingList]
+      properties:
+        goal:
+          type: string
+        dietType:
+          type: string
+        budget:
+          type: string
+        meals:
+          type: array
+          items:
+            $ref: "#/components/schemas/Meal"
+        dailyTotals:
+          type: object
+          required: [calories, protein, carbs, fat]
+          properties:
+            calories:
+              type: number
+            protein:
+              type: number
+            carbs:
+              type: number
+            fat:
+              type: number
+        tips:
+          type: array
+          items:
+            type: string
+        shoppingList:
+          type: array
+          items:
+            type: string
+
     HealthStatus:
       type: object
       properties:

@@ -5,6 +5,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/home";
 import Plan from "@/pages/plan";
+import Diet from "@/pages/diet";
 import Progress from "@/pages/progress";
 import Calculator from "@/pages/calculator";
 import { Layout } from "@/components/layout";
@@ -17,6 +18,9 @@ function Router() {
       <Route path="/" component={Home} />
       <Route path="/plan">
         <Layout><Plan /></Layout>
+      </Route>
+      <Route path="/diet">
+        <Layout><Diet /></Layout>
       </Route>
       <Route path="/progress">
         <Layout><Progress /></Layout>

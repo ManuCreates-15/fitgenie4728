@@ -5,6 +5,76 @@
  * FitGenie AI API
  * OpenAPI spec version: 0.1.0
  */
+export type DietInputGoal = typeof DietInputGoal[keyof typeof DietInputGoal];
+
+
+export const DietInputGoal = {
+  muscle_gain: 'muscle_gain',
+  fat_loss: 'fat_loss',
+  maintenance: 'maintenance',
+} as const;
+
+export type DietInputBudget = typeof DietInputBudget[keyof typeof DietInputBudget];
+
+
+export const DietInputBudget = {
+  low: 'low',
+  medium: 'medium',
+  high: 'high',
+} as const;
+
+export type DietInputDietType = typeof DietInputDietType[keyof typeof DietInputDietType];
+
+
+export const DietInputDietType = {
+  vegetarian: 'vegetarian',
+  eggetarian: 'eggetarian',
+  non_vegetarian: 'non_vegetarian',
+} as const;
+
+export interface DietInput {
+  weightKg: number;
+  goal: DietInputGoal;
+  budget: DietInputBudget;
+  dietType: DietInputDietType;
+}
+
+export interface FoodItem {
+  name: string;
+  quantity: string;
+  protein: number;
+  calories: number;
+  carbs: number;
+  fat: number;
+}
+
+export interface Meal {
+  name: string;
+  time: string;
+  items: FoodItem[];
+  totalProtein: number;
+  totalCalories: number;
+  totalCarbs: number;
+  totalFat: number;
+}
+
+export type DietPlanDailyTotals = {
+  calories: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+};
+
+export interface DietPlan {
+  goal: string;
+  dietType: string;
+  budget: string;
+  meals: Meal[];
+  dailyTotals: DietPlanDailyTotals;
+  tips: string[];
+  shoppingList: string[];
+}
+
 export interface HealthStatus {
   status: string;
 }

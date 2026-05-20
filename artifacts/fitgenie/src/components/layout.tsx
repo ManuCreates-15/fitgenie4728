@@ -3,7 +3,8 @@ import {
   Dumbbell, 
   LineChart, 
   Calculator, 
-  Menu
+  Menu,
+  Utensils
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet";
@@ -13,6 +14,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
   const navigation = [
     { name: "My Plan", href: "/plan", icon: Dumbbell },
+    { name: "Diet Plan", href: "/diet", icon: Utensils },
     { name: "Progress", href: "/progress", icon: LineChart },
     { name: "Calculator", href: "/calculator", icon: Calculator },
   ];
