@@ -1,22 +1,26 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: FitGenie AI API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: workout
+    description: Workout plan generation
+  - name: calculator
+    description: BMI and calorie calculations
+  - name: progress
+    description: Daily progress tracking
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +28,140 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /workout/generate:
+    post:
+      operationId: generateWorkoutPlan
+      tags: [workout]
+      summary: Generate a personalized workout plan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WorkoutInput"
+      responses:
+        "200":
+          description: Generated workout plan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkoutPlan"
+
+  /calculator/bmi:
+    post:
+      operationId: calculateBmi
+      tags: [calculator]
+      summary: Calculate BMI
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BmiInput"
+      responses:
+        "200":
+          description: BMI result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BmiResult"
+
+  /calculator/calories:
+    post:
+      operationId: calculateCalories
+      tags: [calculator]
+      summary: Calculate daily calorie and macro targets
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CalorieInput"
+      responses:
+        "200":
+          description: Calorie and macro targets
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CalorieResult"
+
+  /progress:
+    get:
+      operationId: getProgressEntries
+      tags: [progress]
+      summary: Get all progress entries
+      parameters:
+        - name: sessionId
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Progress entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProgressEntry"
+    post:
+      operationId: logProgress
+      tags: [progress]
+      summary: Log a daily progress entry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProgressInput"
+      responses:
+        "201":
+          description: Logged progress entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProgressEntry"
+
+  /progress/summary:
+    get:
+      operationId: getProgressSummary
+      tags: [progress]
+      summary: Get progress summary with chart data
+      parameters:
+        - name: sessionId
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Progress summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProgressSummary"
+
+  /progress/{id}:
+    delete:
+      operationId: deleteProgressEntry
+      tags: [progress]
+      summary: Delete a progress entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +172,236 @@ components:
       required:
         - status
 
+    WorkoutInput:
+      type: object
+      required: [goal, weightKg, heightCm, age, gender, experienceLevel, workoutDaysPerWeek]
+      properties:
+        goal:
+          type: string
+          enum: [muscle_gain, fat_loss, strength, general_fitness]
+        weightKg:
+          type: number
+        heightCm:
+          type: number
+        age:
+          type: integer
+        gender:
+          type: string
+          enum: [male, female]
+        experienceLevel:
+          type: string
+          enum: [beginner, intermediate, advanced]
+        workoutDaysPerWeek:
+          type: integer
+          minimum: 2
+          maximum: 7
+
+    Exercise:
+      type: object
+      required: [name, sets, reps, rest, muscleGroup, instructions]
+      properties:
+        name:
+          type: string
+        sets:
+          type: integer
+        reps:
+          type: string
+        rest:
+          type: string
+        muscleGroup:
+          type: string
+        instructions:
+          type: string
+
+    DayPlan:
+      type: object
+      required: [day, type, exercises, focus]
+      properties:
+        day:
+          type: string
+        type:
+          type: string
+          enum: [workout, rest]
+        focus:
+          type: string
+        exercises:
+          type: array
+          items:
+            $ref: "#/components/schemas/Exercise"
+
+    WorkoutPlan:
+      type: object
+      required: [goal, experienceLevel, weeklySchedule, tips, weeklyVolume]
+      properties:
+        goal:
+          type: string
+        experienceLevel:
+          type: string
+        weeklySchedule:
+          type: array
+          items:
+            $ref: "#/components/schemas/DayPlan"
+        tips:
+          type: array
+          items:
+            type: string
+        weeklyVolume:
+          type: object
+          required: [totalSets, totalExercises, workoutDays, restDays]
+          properties:
+            totalSets:
+              type: integer
+            totalExercises:
+              type: integer
+            workoutDays:
+              type: integer
+            restDays:
+              type: integer
+
+    BmiInput:
+      type: object
+      required: [weightKg, heightCm]
+      properties:
+        weightKg:
+          type: number
+        heightCm:
+          type: number
+
+    BmiResult:
+      type: object
+      required: [bmi, category, healthyWeightMin, healthyWeightMax, advice]
+      properties:
+        bmi:
+          type: number
+        category:
+          type: string
+        healthyWeightMin:
+          type: number
+        healthyWeightMax:
+          type: number
+        advice:
+          type: string
+
+    CalorieInput:
+      type: object
+      required: [weightKg, heightCm, age, gender, activityLevel, goal]
+      properties:
+        weightKg:
+          type: number
+        heightCm:
+          type: number
+        age:
+          type: integer
+        gender:
+          type: string
+          enum: [male, female]
+        activityLevel:
+          type: string
+          enum: [sedentary, lightly_active, moderately_active, very_active, extremely_active]
+        goal:
+          type: string
+          enum: [muscle_gain, fat_loss, strength, general_fitness]
+
+    CalorieResult:
+      type: object
+      required: [bmr, tdee, targetCalories, protein, carbs, fat, goalAdjustment]
+      properties:
+        bmr:
+          type: number
+        tdee:
+          type: number
+        targetCalories:
+          type: number
+        protein:
+          type: number
+        carbs:
+          type: number
+        fat:
+          type: number
+        goalAdjustment:
+          type: string
+
+    ProgressInput:
+      type: object
+      required: [sessionId, date, weightKg]
+      properties:
+        sessionId:
+          type: string
+        date:
+          type: string
+        weightKg:
+          type: number
+        workoutCompleted:
+          type: boolean
+        workoutNotes:
+          type: ["string", "null"]
+        benchPressKg:
+          type: ["number", "null"]
+        squatKg:
+          type: ["number", "null"]
+        deadliftKg:
+          type: ["number", "null"]
+
+    ProgressEntry:
+      type: object
+      required: [id, sessionId, date, weightKg, workoutCompleted, createdAt]
+      properties:
+        id:
+          type: integer
+        sessionId:
+          type: string
+        date:
+          type: string
+        weightKg:
+          type: number
+        workoutCompleted:
+          type: boolean
+        workoutNotes:
+          type: ["string", "null"]
+        benchPressKg:
+          type: ["number", "null"]
+        squatKg:
+          type: ["number", "null"]
+        deadliftKg:
+          type: ["number", "null"]
+        createdAt:
+          type: string
+
+    ProgressSummary:
+      type: object
+      required: [totalEntries, workoutsCompleted, startWeight, currentWeight, weightChange, weightHistory, strengthHistory]
+      properties:
+        totalEntries:
+          type: integer
+        workoutsCompleted:
+          type: integer
+        startWeight:
+          type: ["number", "null"]
+        currentWeight:
+          type: ["number", "null"]
+        weightChange:
+          type: ["number", "null"]
+        weightHistory:
+          type: array
+          items:
+            type: object
+            required: [date, weight]
+            properties:
+              date:
+                type: string
+              weight:
+                type: number
+        strengthHistory:
+          type: array
+          items:
+            type: object
+            required: [date]
+            properties:
+              date:
+                type: string
+              benchPressKg:
+                type: ["number", "null"]
+              squatKg:
+                type: ["number", "null"]
+              deadliftKg:
+                type: ["number", "null"]
