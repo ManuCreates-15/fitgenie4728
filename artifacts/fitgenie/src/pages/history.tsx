@@ -12,7 +12,7 @@ import {
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useFieldArray } from "react-hook-form";
 import { z } from "zod";
-import { Plus, Trash2, ChevronDown, Calendar, History as HistoryIcon, Dumbbell, X } from "lucide-react";
+import { Plus, Trash2, ChevronDown, Calendar, History as HistoryIcon, Dumbbell, X, Trophy } from "lucide-react";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -30,8 +30,10 @@ import {
   useLogWorkoutSession, 
   useDeleteWorkoutSession,
   useGetVolumeHistory,
+  useGetPersonalRecords,
   getGetWorkoutSessionsQueryKey,
-  getGetVolumeHistoryQueryKey
+  getGetVolumeHistoryQueryKey,
+  getGetPersonalRecordsQueryKey
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -68,6 +70,11 @@ export default function HistoryPage() {
   const volumeQuery = useGetVolumeHistory(
     { userSessionId: sessionId },
     { query: { enabled: !!sessionId, queryKey: getGetVolumeHistoryQueryKey({ userSessionId: sessionId }) } }
+  );
+
+  const prQuery = useGetPersonalRecords(
+    { userSessionId: sessionId },
+    { query: { enabled: !!sessionId, queryKey: getGetPersonalRecordsQueryKey({ userSessionId: sessionId }) } }
   );
 
   const logMutation = useLogWorkoutSession();
@@ -118,6 +125,7 @@ export default function HistoryPage() {
         });
         queryClient.invalidateQueries({ queryKey: getGetWorkoutSessionsQueryKey({ userSessionId: sessionId }) });
         queryClient.invalidateQueries({ queryKey: getGetVolumeHistoryQueryKey({ userSessionId: sessionId }) });
+        queryClient.invalidateQueries({ queryKey: getGetPersonalRecordsQueryKey({ userSessionId: sessionId }) });
       },
       onError: () => {
         toast({ title: "Failed to log workout", variant: "destructive" });
@@ -286,12 +294,66 @@ export default function HistoryPage() {
         <div className="lg:col-span-7 space-y-6">
           {isLoading ? (
             <div className="space-y-6">
+              <Skeleton className="h-[200px] w-full rounded-xl" />
               <Skeleton className="h-[300px] w-full rounded-xl" />
-              <Skeleton className="h-24 w-full rounded-xl" />
               <Skeleton className="h-24 w-full rounded-xl" />
             </div>
           ) : (
             <>
+              {/* Personal Records */}
+              <div className="space-y-4">
+                <div className="flex items-center gap-2 pt-1 pb-2">
+                  <Trophy className="w-6 h-6 text-primary" />
+                  <h3 className="font-display text-2xl font-bold uppercase tracking-wide text-foreground">
+                    Personal Records
+                  </h3>
+                </div>
+                
+                {prQuery.isLoading ? (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <Skeleton className="h-24 w-full rounded-xl" />
+                    <Skeleton className="h-24 w-full rounded-xl" />
+                  </div>
+                ) : prQuery.data && prQuery.data.length > 0 ? (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {prQuery.data.map((pr, i) => (
+                      <Card key={i} className="bg-card/60 border-border/60 hover:border-primary/50 hover:shadow-[0_0_15px_rgba(255,69,0,0.15)] transition-all overflow-hidden group">
+                        <CardContent className="p-4">
+                          <div className="flex justify-between items-start mb-2">
+                            <h4 className="font-display font-bold text-lg group-hover:text-primary transition-colors line-clamp-1" title={pr.exerciseName}>
+                              {pr.exerciseName}
+                            </h4>
+                            <Badge className="bg-primary/10 text-primary hover:bg-primary/20 border-none shrink-0 text-[10px] px-1.5 py-0">
+                              {pr.muscleGroup}
+                            </Badge>
+                          </div>
+                          <div className="flex items-end justify-between mt-4">
+                            <div>
+                              <div className="font-mono text-xl font-bold leading-none mb-1">
+                                {pr.bestWeightKg}<span className="text-sm font-sans text-muted-foreground font-normal">kg</span> <span className="text-muted-foreground text-sm font-sans font-normal mx-0.5">×</span> {pr.bestReps}
+                              </div>
+                              <div className="text-xs text-muted-foreground">
+                                est. 1RM: {pr.estimated1RM} kg
+                              </div>
+                            </div>
+                            <div className="text-[10px] text-muted-foreground/70 uppercase tracking-wider font-medium">
+                              {format(new Date(pr.achievedOn), 'MMM d, yyyy')}
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
+                ) : (
+                  <Card className="bg-card/40 border-dashed border-border/50">
+                    <CardContent className="py-6 flex flex-col items-center justify-center text-center">
+                      <Trophy className="w-8 h-8 mb-2 text-muted-foreground/30" />
+                      <p className="text-sm text-muted-foreground">Log workouts to unlock your PRs.</p>
+                    </CardContent>
+                  </Card>
+                )}
+              </div>
+
               {/* Volume Chart */}
               <Card className="bg-card border-border">
                 <CardHeader>

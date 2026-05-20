@@ -26,11 +26,13 @@ import type {
   CalorieResult,
   DietInput,
   DietPlan,
+  GetPersonalRecordsParams,
   GetProgressEntriesParams,
   GetProgressSummaryParams,
   GetVolumeHistoryParams,
   GetWorkoutSessionsParams,
   HealthStatus,
+  PersonalRecord,
   ProgressEntry,
   ProgressInput,
   ProgressSummary,
@@ -884,6 +886,90 @@ export const useDeleteWorkoutSession = <TError = ErrorType<unknown>,
       > => {
       return useMutation(getDeleteWorkoutSessionMutationOptions(options));
     }
+
+export const getGetPersonalRecordsUrl = (params: GetPersonalRecordsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/workout/prs?${stringifiedParams}` : `/api/workout/prs`
+}
+
+/**
+ * @summary Get personal records for all exercises
+ */
+export const getPersonalRecords = async (params: GetPersonalRecordsParams, options?: RequestInit): Promise<PersonalRecord[]> => {
+
+  return customFetch<PersonalRecord[]>(getGetPersonalRecordsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPersonalRecordsQueryKey = (params?: GetPersonalRecordsParams,) => {
+    return [
+    `/api/workout/prs`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetPersonalRecordsQueryOptions = <TData = Awaited<ReturnType<typeof getPersonalRecords>>, TError = ErrorType<unknown>>(params: GetPersonalRecordsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPersonalRecords>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPersonalRecordsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPersonalRecords>>> = ({ signal }) => getPersonalRecords(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPersonalRecords>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetPersonalRecordsQueryResult = NonNullable<Awaited<ReturnType<typeof getPersonalRecords>>>
+export type GetPersonalRecordsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get personal records for all exercises
+ */
+
+export function useGetPersonalRecords<TData = Awaited<ReturnType<typeof getPersonalRecords>>, TError = ErrorType<unknown>>(
+ params: GetPersonalRecordsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPersonalRecords>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetPersonalRecordsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
 
 export const getGetVolumeHistoryUrl = (params: GetVolumeHistoryParams,) => {
   const normalizedParams = new URLSearchParams();

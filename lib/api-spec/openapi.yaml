@@ -225,6 +225,27 @@ paths:
         "204":
           description: Deleted
 
+  /workout/prs:
+    get:
+      operationId: getPersonalRecords
+      tags: [workout]
+      summary: Get personal records for all exercises
+      parameters:
+        - name: userSessionId
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Personal records per exercise
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PersonalRecord"
+
   /workout/volume:
     get:
       operationId: getVolumeHistory
@@ -393,6 +414,25 @@ components:
         totalVolume:
           type: number
         exerciseCount:
+          type: integer
+
+    PersonalRecord:
+      type: object
+      required: [exerciseName, muscleGroup, bestWeightKg, bestReps, estimated1RM, achievedOn, sessionId]
+      properties:
+        exerciseName:
+          type: string
+        muscleGroup:
+          type: string
+        bestWeightKg:
+          type: number
+        bestReps:
+          type: integer
+        estimated1RM:
+          type: number
+        achievedOn:
+          type: string
+        sessionId:
           type: integer
 
     VolumeDataPoint:

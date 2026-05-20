@@ -64,6 +64,16 @@ export interface WorkoutSessionSummary {
   exerciseCount: number;
 }
 
+export interface PersonalRecord {
+  exerciseName: string;
+  muscleGroup: string;
+  bestWeightKg: number;
+  bestReps: number;
+  estimated1RM: number;
+  achievedOn: string;
+  sessionId: number;
+}
+
 export interface VolumeDataPoint {
   date: string;
   totalVolume: number;
@@ -358,6 +368,10 @@ sessionId: string;
 export type GetWorkoutSessionsParams = {
 userSessionId: string;
 limit?: number;
+};
+
+export type GetPersonalRecordsParams = {
+userSessionId: string;
 };
 
 export type GetVolumeHistoryParams = {

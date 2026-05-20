@@ -243,6 +243,25 @@ export const DeleteWorkoutSessionParams = zod.object({
 
 
 /**
+ * @summary Get personal records for all exercises
+ */
+export const GetPersonalRecordsQueryParams = zod.object({
+  "userSessionId": zod.coerce.string()
+})
+
+export const GetPersonalRecordsResponseItem = zod.object({
+  "exerciseName": zod.string(),
+  "muscleGroup": zod.string(),
+  "bestWeightKg": zod.number(),
+  "bestReps": zod.number(),
+  "estimated1RM": zod.number(),
+  "achievedOn": zod.string(),
+  "sessionId": zod.number()
+})
+export const GetPersonalRecordsResponse = zod.array(GetPersonalRecordsResponseItem)
+
+
+/**
  * @summary Get volume progression data for charting
  */
 export const GetVolumeHistoryQueryParams = zod.object({
