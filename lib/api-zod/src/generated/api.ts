@@ -243,6 +243,26 @@ export const DeleteWorkoutSessionParams = zod.object({
 
 
 /**
+ * @summary Get weekly workout streak and consistency stats
+ */
+export const GetWorkoutStreakQueryParams = zod.object({
+  "userSessionId": zod.coerce.string()
+})
+
+export const GetWorkoutStreakResponse = zod.object({
+  "currentStreak": zod.number(),
+  "longestStreak": zod.number(),
+  "totalWorkouts": zod.number(),
+  "lastWorkoutDate": zod.string().nullable(),
+  "motivationalMessage": zod.string(),
+  "weeklyHistory": zod.array(zod.object({
+  "weekLabel": zod.string(),
+  "hasWorkout": zod.boolean()
+}))
+})
+
+
+/**
  * @summary Get personal records for all exercises
  */
 export const GetPersonalRecordsQueryParams = zod.object({

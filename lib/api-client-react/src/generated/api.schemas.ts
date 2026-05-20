@@ -64,6 +64,21 @@ export interface WorkoutSessionSummary {
   exerciseCount: number;
 }
 
+export type StreakDataWeeklyHistoryItem = {
+  weekLabel: string;
+  hasWorkout: boolean;
+};
+
+export interface StreakData {
+  currentStreak: number;
+  longestStreak: number;
+  totalWorkouts: number;
+  /** @nullable */
+  lastWorkoutDate: string | null;
+  motivationalMessage: string;
+  weeklyHistory: StreakDataWeeklyHistoryItem[];
+}
+
 export interface PersonalRecord {
   exerciseName: string;
   muscleGroup: string;
@@ -368,6 +383,10 @@ sessionId: string;
 export type GetWorkoutSessionsParams = {
 userSessionId: string;
 limit?: number;
+};
+
+export type GetWorkoutStreakParams = {
+userSessionId: string;
 };
 
 export type GetPersonalRecordsParams = {

@@ -31,11 +31,13 @@ import type {
   GetProgressSummaryParams,
   GetVolumeHistoryParams,
   GetWorkoutSessionsParams,
+  GetWorkoutStreakParams,
   HealthStatus,
   PersonalRecord,
   ProgressEntry,
   ProgressInput,
   ProgressSummary,
+  StreakData,
   VolumeDataPoint,
   WorkoutInput,
   WorkoutPlan,
@@ -886,6 +888,90 @@ export const useDeleteWorkoutSession = <TError = ErrorType<unknown>,
       > => {
       return useMutation(getDeleteWorkoutSessionMutationOptions(options));
     }
+
+export const getGetWorkoutStreakUrl = (params: GetWorkoutStreakParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/workout/streak?${stringifiedParams}` : `/api/workout/streak`
+}
+
+/**
+ * @summary Get weekly workout streak and consistency stats
+ */
+export const getWorkoutStreak = async (params: GetWorkoutStreakParams, options?: RequestInit): Promise<StreakData> => {
+
+  return customFetch<StreakData>(getGetWorkoutStreakUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetWorkoutStreakQueryKey = (params?: GetWorkoutStreakParams,) => {
+    return [
+    `/api/workout/streak`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetWorkoutStreakQueryOptions = <TData = Awaited<ReturnType<typeof getWorkoutStreak>>, TError = ErrorType<unknown>>(params: GetWorkoutStreakParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getWorkoutStreak>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetWorkoutStreakQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getWorkoutStreak>>> = ({ signal }) => getWorkoutStreak(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getWorkoutStreak>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetWorkoutStreakQueryResult = NonNullable<Awaited<ReturnType<typeof getWorkoutStreak>>>
+export type GetWorkoutStreakQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get weekly workout streak and consistency stats
+ */
+
+export function useGetWorkoutStreak<TData = Awaited<ReturnType<typeof getWorkoutStreak>>, TError = ErrorType<unknown>>(
+ params: GetWorkoutStreakParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getWorkoutStreak>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetWorkoutStreakQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
 
 export const getGetPersonalRecordsUrl = (params: GetPersonalRecordsParams,) => {
   const normalizedParams = new URLSearchParams();

@@ -1,15 +1,15 @@
-import { useState } from "react";
 import { useLocation } from "wouter";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { Dumbbell, ArrowRight } from "lucide-react";
+import { Dumbbell, ArrowRight, Flame, Trophy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { saveWorkoutInput } from "@/lib/session";
+import { saveWorkoutInput, getSessionId } from "@/lib/session";
+import { useGetWorkoutStreak, getGetWorkoutStreakQueryKey } from "@workspace/api-client-react";
 
 const formSchema = z.object({
   goal: z.enum(["muscle_gain", "fat_loss", "strength", "general_fitness"]),
@@ -21,8 +21,107 @@ const formSchema = z.object({
   workoutDaysPerWeek: z.coerce.number().min(2).max(7),
 });
 
+function GymBackground() {
+  return (
+    <div className="fixed inset-0 pointer-events-none overflow-hidden z-0" style={{ backgroundColor: "#0d0d0f" }}>
+      <div
+        className="absolute inset-0 z-10"
+        style={{ background: "radial-gradient(ellipse 60% 60% at 50% 50%, transparent 20%, rgba(13,13,15,0.85) 70%, #0d0d0f 100%)" }}
+      />
+
+      {/* Dumbbell — top left */}
+      <svg
+        className="absolute -left-16 top-12 opacity-[0.06] -rotate-12"
+        style={{ width: "420px", height: "420px" }}
+        viewBox="0 0 100 40"
+        fill="white"
+      >
+        <rect x="0" y="16" width="8" height="8" rx="1" />
+        <rect x="0" y="12" width="8" height="4" rx="1" />
+        <rect x="0" y="24" width="8" height="4" rx="1" />
+        <rect x="8" y="18" width="6" height="4" rx="1" />
+        <rect x="14" y="19" width="72" height="2" rx="1" />
+        <rect x="86" y="18" width="6" height="4" rx="1" />
+        <rect x="92" y="16" width="8" height="8" rx="1" />
+        <rect x="92" y="12" width="8" height="4" rx="1" />
+        <rect x="92" y="24" width="8" height="4" rx="1" />
+      </svg>
+
+      {/* Barbell — top right diagonal */}
+      <svg
+        className="absolute -right-32 -top-16 opacity-[0.05] rotate-45"
+        style={{ width: "500px", height: "500px" }}
+        viewBox="0 0 120 24"
+        fill="white"
+      >
+        <rect x="0" y="10" width="120" height="4" rx="2" />
+        <rect x="12" y="4" width="6" height="16" rx="2" />
+        <rect x="18" y="2" width="6" height="20" rx="2" />
+        <rect x="96" y="2" width="6" height="20" rx="2" />
+        <rect x="102" y="4" width="6" height="16" rx="2" />
+      </svg>
+
+      {/* Kettlebell — bottom right */}
+      <svg
+        className="absolute -right-8 -bottom-16 rotate-12 opacity-[0.07]"
+        style={{ width: "380px", height: "380px", color: "rgba(255,69,0,0.6)" }}
+        viewBox="0 0 60 72"
+        fill="currentColor"
+      >
+        <path d="M30 2 C20 2 14 8 14 16 C14 20 16 24 20 27 L16 36 C12 44 10 52 10 56 C10 65 19 70 30 70 C41 70 50 65 50 56 C50 52 48 44 44 36 L40 27 C44 24 46 20 46 16 C46 8 40 2 30 2 Z" />
+        <circle cx="30" cy="14" r="7" fill="#0d0d0f" />
+        <path d="M28 8 Q30 4 32 8" stroke="white" strokeWidth="2" fill="none" opacity="0.4" />
+      </svg>
+
+      {/* Weight plate — bottom left */}
+      <svg
+        className="absolute -left-20 -bottom-20 opacity-[0.05]"
+        style={{ width: "340px", height: "340px" }}
+        viewBox="0 0 100 100"
+        fill="white"
+      >
+        <circle cx="50" cy="50" r="48" />
+        <circle cx="50" cy="50" r="38" fill="#0d0d0f" />
+        <circle cx="50" cy="50" r="30" />
+        <circle cx="50" cy="50" r="22" fill="#0d0d0f" />
+        <circle cx="50" cy="50" r="8" />
+        <circle cx="50" cy="50" r="5" fill="#0d0d0f" />
+      </svg>
+
+      {/* Small dumbbell — center right edge */}
+      <svg
+        className="absolute right-0 top-1/2 -translate-y-1/2 opacity-[0.04] rotate-90"
+        style={{ width: "260px", height: "260px" }}
+        viewBox="0 0 100 40"
+        fill="white"
+      >
+        <rect x="0" y="16" width="8" height="8" rx="1" />
+        <rect x="0" y="12" width="8" height="4" rx="1" />
+        <rect x="0" y="24" width="8" height="4" rx="1" />
+        <rect x="8" y="18" width="6" height="4" rx="1" />
+        <rect x="14" y="19" width="72" height="2" rx="1" />
+        <rect x="86" y="18" width="6" height="4" rx="1" />
+        <rect x="92" y="16" width="8" height="8" rx="1" />
+        <rect x="92" y="12" width="8" height="4" rx="1" />
+        <rect x="92" y="24" width="8" height="4" rx="1" />
+      </svg>
+    </div>
+  );
+}
+
 export default function Home() {
   const [, setLocation] = useLocation();
+  const sessionId = getSessionId();
+
+  const { data: streakData } = useGetWorkoutStreak(
+    { userSessionId: sessionId },
+    {
+      query: {
+        enabled: !!sessionId,
+        queryKey: getGetWorkoutStreakQueryKey({ userSessionId: sessionId }),
+      },
+    }
+  );
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -43,23 +142,86 @@ export default function Home() {
   }
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
-      <div className="flex-1 flex items-center justify-center p-4">
-        <div className="w-full max-w-4xl grid md:grid-cols-2 gap-8 items-center">
-          <div className="space-y-6">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondary text-primary text-sm font-semibold tracking-wide uppercase">
+    <div className="min-h-screen flex flex-col relative overflow-hidden">
+      <GymBackground />
+
+      <div className="flex-1 flex items-center justify-center p-4 relative z-20">
+        <div className="w-full max-w-5xl grid lg:grid-cols-2 gap-12 items-center">
+
+          {/* Left: Hero + Streak */}
+          <div className="space-y-8">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-secondary text-primary text-sm font-semibold tracking-wide uppercase border border-primary/20">
               <Dumbbell className="w-4 h-4" />
               FitGenie AI
             </div>
-            <h1 className="text-5xl md:text-7xl font-display font-black leading-[1.1] text-foreground">
-              BUILD YOUR <span className="text-primary">ULTIMATE</span> PHYSIQUE.
+
+            <h1 className="text-5xl md:text-7xl font-display font-black leading-[1.05] text-foreground tracking-tight">
+              BUILD YOUR <br />
+              <span className="text-primary">ULTIMATE</span>
+              <br />PHYSIQUE.
             </h1>
+
             <p className="text-lg text-muted-foreground leading-relaxed max-w-md">
               No generic templates. Get a hyper-personalized, science-backed workout plan built specifically for your goals, body, and schedule.
             </p>
+
+            {/* Streak Widget */}
+            {streakData && (
+              <div className="bg-card/50 border border-white/5 rounded-2xl p-5 space-y-4 backdrop-blur-sm max-w-md">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div
+                      className="flex items-center justify-center w-12 h-12 rounded-xl"
+                      style={{
+                        background: streakData.currentStreak > 0 ? "rgba(255,69,0,0.15)" : "rgba(255,255,255,0.05)",
+                        color: streakData.currentStreak > 0 ? "#ff4500" : "var(--muted-foreground)",
+                      }}
+                    >
+                      <Flame className="w-6 h-6" />
+                    </div>
+                    <div>
+                      <div className="flex items-baseline gap-2">
+                        <span className="text-3xl font-display font-bold" style={{ color: streakData.currentStreak > 0 ? "#ff4500" : "var(--foreground)" }}>
+                          {streakData.currentStreak}
+                        </span>
+                        <span className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
+                          Week Streak
+                        </span>
+                      </div>
+                      <p className="text-xs text-muted-foreground mt-0.5">{streakData.motivationalMessage}</p>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <div className="flex items-center gap-1.5 justify-end">
+                      <Trophy className="w-4 h-4 text-muted-foreground" />
+                      <span className="text-xl font-display font-bold">{streakData.totalWorkouts}</span>
+                    </div>
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      Total Workouts
+                    </span>
+                  </div>
+                </div>
+
+                {/* Weekly history dots */}
+                <div className="flex items-center gap-1 pt-2 border-t border-white/5">
+                  {streakData.weeklyHistory?.slice(0, 12).map((week, i) => (
+                    <div
+                      key={i}
+                      title={week.weekLabel}
+                      className="flex-1 h-2 rounded-full"
+                      style={{
+                        background: week.hasWorkout ? "#ff4500" : "rgba(255,255,255,0.1)",
+                        boxShadow: week.hasWorkout ? "0 0 6px rgba(255,69,0,0.4)" : "none",
+                      }}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
-          <Card className="border-border bg-card shadow-2xl">
+          {/* Right: Plan Form */}
+          <Card className="border-border bg-card/80 backdrop-blur-xl shadow-2xl">
             <CardHeader>
               <CardTitle className="font-display text-2xl">Configure Your Plan</CardTitle>
               <CardDescription>Tell us about yourself to generate your custom split.</CardDescription>

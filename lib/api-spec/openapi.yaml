@@ -225,6 +225,25 @@ paths:
         "204":
           description: Deleted
 
+  /workout/streak:
+    get:
+      operationId: getWorkoutStreak
+      tags: [workout]
+      summary: Get weekly workout streak and consistency stats
+      parameters:
+        - name: userSessionId
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Streak data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StreakData"
+
   /workout/prs:
     get:
       operationId: getPersonalRecords
@@ -415,6 +434,31 @@ components:
           type: number
         exerciseCount:
           type: integer
+
+    StreakData:
+      type: object
+      required: [currentStreak, longestStreak, totalWorkouts, lastWorkoutDate, motivationalMessage, weeklyHistory]
+      properties:
+        currentStreak:
+          type: integer
+        longestStreak:
+          type: integer
+        totalWorkouts:
+          type: integer
+        lastWorkoutDate:
+          type: ["string", "null"]
+        motivationalMessage:
+          type: string
+        weeklyHistory:
+          type: array
+          items:
+            type: object
+            required: [weekLabel, hasWorkout]
+            properties:
+              weekLabel:
+                type: string
+              hasWorkout:
+                type: boolean
 
     PersonalRecord:
       type: object
