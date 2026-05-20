@@ -149,6 +149,103 @@ paths:
               schema:
                 $ref: "#/components/schemas/ProgressSummary"
 
+  /workout/sessions:
+    get:
+      operationId: getWorkoutSessions
+      tags: [workout]
+      summary: Get workout session history
+      parameters:
+        - name: userSessionId
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of workout sessions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WorkoutSessionSummary"
+    post:
+      operationId: logWorkoutSession
+      tags: [workout]
+      summary: Log a completed workout session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WorkoutSessionInput"
+      responses:
+        "201":
+          description: Created workout session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkoutSessionDetail"
+
+  /workout/sessions/{id}:
+    get:
+      operationId: getWorkoutSession
+      tags: [workout]
+      summary: Get a workout session with all sets
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Workout session detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkoutSessionDetail"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteWorkoutSession
+      tags: [workout]
+      summary: Delete a workout session
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /workout/volume:
+    get:
+      operationId: getVolumeHistory
+      tags: [workout]
+      summary: Get volume progression data for charting
+      parameters:
+        - name: userSessionId
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Volume history data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/VolumeDataPoint"
+
   /diet/indian:
     post:
       operationId: generateIndianDietPlan
@@ -185,6 +282,132 @@ paths:
 
 components:
   schemas:
+    SetInput:
+      type: object
+      required: [reps, weightKg]
+      properties:
+        reps:
+          type: integer
+        weightKg:
+          type: number
+
+    ExerciseInput:
+      type: object
+      required: [exerciseName, muscleGroup, sets]
+      properties:
+        exerciseName:
+          type: string
+        muscleGroup:
+          type: string
+        sets:
+          type: array
+          items:
+            $ref: "#/components/schemas/SetInput"
+
+    WorkoutSessionInput:
+      type: object
+      required: [userSessionId, date, workoutName, exercises]
+      properties:
+        userSessionId:
+          type: string
+        date:
+          type: string
+        workoutName:
+          type: string
+        notes:
+          type: ["string", "null"]
+        exercises:
+          type: array
+          items:
+            $ref: "#/components/schemas/ExerciseInput"
+
+    WorkoutSetRecord:
+      type: object
+      required: [id, exerciseName, muscleGroup, setNumber, reps, weightKg]
+      properties:
+        id:
+          type: integer
+        exerciseName:
+          type: string
+        muscleGroup:
+          type: string
+        setNumber:
+          type: integer
+        reps:
+          type: integer
+        weightKg:
+          type: number
+
+    ExerciseGroup:
+      type: object
+      required: [exerciseName, muscleGroup, sets]
+      properties:
+        exerciseName:
+          type: string
+        muscleGroup:
+          type: string
+        sets:
+          type: array
+          items:
+            $ref: "#/components/schemas/WorkoutSetRecord"
+
+    WorkoutSessionDetail:
+      type: object
+      required: [id, userSessionId, date, workoutName, createdAt, exercises]
+      properties:
+        id:
+          type: integer
+        userSessionId:
+          type: string
+        date:
+          type: string
+        workoutName:
+          type: string
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        exercises:
+          type: array
+          items:
+            $ref: "#/components/schemas/ExerciseGroup"
+
+    WorkoutSessionSummary:
+      type: object
+      required: [id, userSessionId, date, workoutName, createdAt, totalSets, totalVolume, exerciseCount]
+      properties:
+        id:
+          type: integer
+        userSessionId:
+          type: string
+        date:
+          type: string
+        workoutName:
+          type: string
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        totalSets:
+          type: integer
+        totalVolume:
+          type: number
+        exerciseCount:
+          type: integer
+
+    VolumeDataPoint:
+      type: object
+      required: [date, totalVolume, totalSets, exerciseCount]
+      properties:
+        date:
+          type: string
+        totalVolume:
+          type: number
+        totalSets:
+          type: integer
+        exerciseCount:
+          type: integer
+
     DietInput:
       type: object
       required: [weightKg, goal, budget, dietType]

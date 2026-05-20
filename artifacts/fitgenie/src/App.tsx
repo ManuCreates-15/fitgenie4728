@@ -8,6 +8,7 @@ import Plan from "@/pages/plan";
 import Diet from "@/pages/diet";
 import Progress from "@/pages/progress";
 import Calculator from "@/pages/calculator";
+import HistoryPage from "@/pages/history";
 import { Layout } from "@/components/layout";
 
 const queryClient = new QueryClient();
@@ -24,6 +25,9 @@ function Router() {
       </Route>
       <Route path="/progress">
         <Layout><Progress /></Layout>
+      </Route>
+      <Route path="/history">
+        <Layout><HistoryPage /></Layout>
       </Route>
       <Route path="/calculator">
         <Layout><Calculator /></Layout>

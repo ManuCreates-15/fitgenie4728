@@ -4,7 +4,8 @@ import {
   LineChart, 
   Calculator, 
   Menu,
-  Utensils
+  Utensils,
+  History
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet";
@@ -16,6 +17,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
     { name: "My Plan", href: "/plan", icon: Dumbbell },
     { name: "Diet Plan", href: "/diet", icon: Utensils },
     { name: "Progress", href: "/progress", icon: LineChart },
+    { name: "History", href: "/history", icon: History },
     { name: "Calculator", href: "/calculator", icon: Calculator },
   ];
 

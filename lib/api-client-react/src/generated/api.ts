@@ -28,12 +28,18 @@ import type {
   DietPlan,
   GetProgressEntriesParams,
   GetProgressSummaryParams,
+  GetVolumeHistoryParams,
+  GetWorkoutSessionsParams,
   HealthStatus,
   ProgressEntry,
   ProgressInput,
   ProgressSummary,
+  VolumeDataPoint,
   WorkoutInput,
-  WorkoutPlan
+  WorkoutPlan,
+  WorkoutSessionDetail,
+  WorkoutSessionInput,
+  WorkoutSessionSummary
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -565,6 +571,392 @@ export function useGetProgressSummary<TData = Awaited<ReturnType<typeof getProgr
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getGetProgressSummaryQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getGetWorkoutSessionsUrl = (params: GetWorkoutSessionsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/workout/sessions?${stringifiedParams}` : `/api/workout/sessions`
+}
+
+/**
+ * @summary Get workout session history
+ */
+export const getWorkoutSessions = async (params: GetWorkoutSessionsParams, options?: RequestInit): Promise<WorkoutSessionSummary[]> => {
+
+  return customFetch<WorkoutSessionSummary[]>(getGetWorkoutSessionsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetWorkoutSessionsQueryKey = (params?: GetWorkoutSessionsParams,) => {
+    return [
+    `/api/workout/sessions`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetWorkoutSessionsQueryOptions = <TData = Awaited<ReturnType<typeof getWorkoutSessions>>, TError = ErrorType<unknown>>(params: GetWorkoutSessionsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getWorkoutSessions>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetWorkoutSessionsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getWorkoutSessions>>> = ({ signal }) => getWorkoutSessions(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getWorkoutSessions>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetWorkoutSessionsQueryResult = NonNullable<Awaited<ReturnType<typeof getWorkoutSessions>>>
+export type GetWorkoutSessionsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get workout session history
+ */
+
+export function useGetWorkoutSessions<TData = Awaited<ReturnType<typeof getWorkoutSessions>>, TError = ErrorType<unknown>>(
+ params: GetWorkoutSessionsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getWorkoutSessions>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetWorkoutSessionsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getLogWorkoutSessionUrl = () => {
+
+
+
+
+  return `/api/workout/sessions`
+}
+
+/**
+ * @summary Log a completed workout session
+ */
+export const logWorkoutSession = async (workoutSessionInput: WorkoutSessionInput, options?: RequestInit): Promise<WorkoutSessionDetail> => {
+
+  return customFetch<WorkoutSessionDetail>(getLogWorkoutSessionUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      workoutSessionInput,)
+  }
+);}
+
+
+
+
+export const getLogWorkoutSessionMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof logWorkoutSession>>, TError,{data: BodyType<WorkoutSessionInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof logWorkoutSession>>, TError,{data: BodyType<WorkoutSessionInput>}, TContext> => {
+
+const mutationKey = ['logWorkoutSession'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof logWorkoutSession>>, {data: BodyType<WorkoutSessionInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  logWorkoutSession(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type LogWorkoutSessionMutationResult = NonNullable<Awaited<ReturnType<typeof logWorkoutSession>>>
+    export type LogWorkoutSessionMutationBody = BodyType<WorkoutSessionInput>
+    export type LogWorkoutSessionMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Log a completed workout session
+ */
+export const useLogWorkoutSession = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof logWorkoutSession>>, TError,{data: BodyType<WorkoutSessionInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof logWorkoutSession>>,
+        TError,
+        {data: BodyType<WorkoutSessionInput>},
+        TContext
+      > => {
+      return useMutation(getLogWorkoutSessionMutationOptions(options));
+    }
+
+export const getGetWorkoutSessionUrl = (id: number,) => {
+
+
+
+
+  return `/api/workout/sessions/${id}`
+}
+
+/**
+ * @summary Get a workout session with all sets
+ */
+export const getWorkoutSession = async (id: number, options?: RequestInit): Promise<WorkoutSessionDetail> => {
+
+  return customFetch<WorkoutSessionDetail>(getGetWorkoutSessionUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetWorkoutSessionQueryKey = (id: number,) => {
+    return [
+    `/api/workout/sessions/${id}`
+    ] as const;
+    }
+
+
+export const getGetWorkoutSessionQueryOptions = <TData = Awaited<ReturnType<typeof getWorkoutSession>>, TError = ErrorType<void>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getWorkoutSession>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetWorkoutSessionQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getWorkoutSession>>> = ({ signal }) => getWorkoutSession(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getWorkoutSession>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetWorkoutSessionQueryResult = NonNullable<Awaited<ReturnType<typeof getWorkoutSession>>>
+export type GetWorkoutSessionQueryError = ErrorType<void>
+
+
+/**
+ * @summary Get a workout session with all sets
+ */
+
+export function useGetWorkoutSession<TData = Awaited<ReturnType<typeof getWorkoutSession>>, TError = ErrorType<void>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getWorkoutSession>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetWorkoutSessionQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getDeleteWorkoutSessionUrl = (id: number,) => {
+
+
+
+
+  return `/api/workout/sessions/${id}`
+}
+
+/**
+ * @summary Delete a workout session
+ */
+export const deleteWorkoutSession = async (id: number, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeleteWorkoutSessionUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeleteWorkoutSessionMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteWorkoutSession>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteWorkoutSession>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['deleteWorkoutSession'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteWorkoutSession>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteWorkoutSession(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteWorkoutSessionMutationResult = NonNullable<Awaited<ReturnType<typeof deleteWorkoutSession>>>
+
+    export type DeleteWorkoutSessionMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Delete a workout session
+ */
+export const useDeleteWorkoutSession = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteWorkoutSession>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteWorkoutSession>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getDeleteWorkoutSessionMutationOptions(options));
+    }
+
+export const getGetVolumeHistoryUrl = (params: GetVolumeHistoryParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/workout/volume?${stringifiedParams}` : `/api/workout/volume`
+}
+
+/**
+ * @summary Get volume progression data for charting
+ */
+export const getVolumeHistory = async (params: GetVolumeHistoryParams, options?: RequestInit): Promise<VolumeDataPoint[]> => {
+
+  return customFetch<VolumeDataPoint[]>(getGetVolumeHistoryUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetVolumeHistoryQueryKey = (params?: GetVolumeHistoryParams,) => {
+    return [
+    `/api/workout/volume`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetVolumeHistoryQueryOptions = <TData = Awaited<ReturnType<typeof getVolumeHistory>>, TError = ErrorType<unknown>>(params: GetVolumeHistoryParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getVolumeHistory>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetVolumeHistoryQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getVolumeHistory>>> = ({ signal }) => getVolumeHistory(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getVolumeHistory>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetVolumeHistoryQueryResult = NonNullable<Awaited<ReturnType<typeof getVolumeHistory>>>
+export type GetVolumeHistoryQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get volume progression data for charting
+ */
+
+export function useGetVolumeHistory<TData = Awaited<ReturnType<typeof getVolumeHistory>>, TError = ErrorType<unknown>>(
+ params: GetVolumeHistoryParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getVolumeHistory>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetVolumeHistoryQueryOptions(params,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

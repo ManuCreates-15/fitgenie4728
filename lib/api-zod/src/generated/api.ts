@@ -165,6 +165,100 @@ export const GetProgressSummaryResponse = zod.object({
 
 
 /**
+ * @summary Get workout session history
+ */
+export const GetWorkoutSessionsQueryParams = zod.object({
+  "userSessionId": zod.coerce.string(),
+  "limit": zod.coerce.number().optional()
+})
+
+export const GetWorkoutSessionsResponseItem = zod.object({
+  "id": zod.number(),
+  "userSessionId": zod.string(),
+  "date": zod.string(),
+  "workoutName": zod.string(),
+  "notes": zod.string().nullish(),
+  "createdAt": zod.string(),
+  "totalSets": zod.number(),
+  "totalVolume": zod.number(),
+  "exerciseCount": zod.number()
+})
+export const GetWorkoutSessionsResponse = zod.array(GetWorkoutSessionsResponseItem)
+
+
+/**
+ * @summary Log a completed workout session
+ */
+export const LogWorkoutSessionBody = zod.object({
+  "userSessionId": zod.string(),
+  "date": zod.string(),
+  "workoutName": zod.string(),
+  "notes": zod.string().nullish(),
+  "exercises": zod.array(zod.object({
+  "exerciseName": zod.string(),
+  "muscleGroup": zod.string(),
+  "sets": zod.array(zod.object({
+  "reps": zod.number(),
+  "weightKg": zod.number()
+}))
+}))
+})
+
+
+/**
+ * @summary Get a workout session with all sets
+ */
+export const GetWorkoutSessionParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const GetWorkoutSessionResponse = zod.object({
+  "id": zod.number(),
+  "userSessionId": zod.string(),
+  "date": zod.string(),
+  "workoutName": zod.string(),
+  "notes": zod.string().nullish(),
+  "createdAt": zod.string(),
+  "exercises": zod.array(zod.object({
+  "exerciseName": zod.string(),
+  "muscleGroup": zod.string(),
+  "sets": zod.array(zod.object({
+  "id": zod.number(),
+  "exerciseName": zod.string(),
+  "muscleGroup": zod.string(),
+  "setNumber": zod.number(),
+  "reps": zod.number(),
+  "weightKg": zod.number()
+}))
+}))
+})
+
+
+/**
+ * @summary Delete a workout session
+ */
+export const DeleteWorkoutSessionParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+/**
+ * @summary Get volume progression data for charting
+ */
+export const GetVolumeHistoryQueryParams = zod.object({
+  "userSessionId": zod.coerce.string()
+})
+
+export const GetVolumeHistoryResponseItem = zod.object({
+  "date": zod.string(),
+  "totalVolume": zod.number(),
+  "totalSets": zod.number(),
+  "exerciseCount": zod.number()
+})
+export const GetVolumeHistoryResponse = zod.array(GetVolumeHistoryResponseItem)
+
+
+/**
  * @summary Generate a personalized Indian diet plan
  */
 export const GenerateIndianDietPlanBody = zod.object({

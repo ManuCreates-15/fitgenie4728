@@ -5,6 +5,72 @@
  * FitGenie AI API
  * OpenAPI spec version: 0.1.0
  */
+export interface SetInput {
+  reps: number;
+  weightKg: number;
+}
+
+export interface ExerciseInput {
+  exerciseName: string;
+  muscleGroup: string;
+  sets: SetInput[];
+}
+
+export interface WorkoutSessionInput {
+  userSessionId: string;
+  date: string;
+  workoutName: string;
+  /** @nullable */
+  notes?: string | null;
+  exercises: ExerciseInput[];
+}
+
+export interface WorkoutSetRecord {
+  id: number;
+  exerciseName: string;
+  muscleGroup: string;
+  setNumber: number;
+  reps: number;
+  weightKg: number;
+}
+
+export interface ExerciseGroup {
+  exerciseName: string;
+  muscleGroup: string;
+  sets: WorkoutSetRecord[];
+}
+
+export interface WorkoutSessionDetail {
+  id: number;
+  userSessionId: string;
+  date: string;
+  workoutName: string;
+  /** @nullable */
+  notes?: string | null;
+  createdAt: string;
+  exercises: ExerciseGroup[];
+}
+
+export interface WorkoutSessionSummary {
+  id: number;
+  userSessionId: string;
+  date: string;
+  workoutName: string;
+  /** @nullable */
+  notes?: string | null;
+  createdAt: string;
+  totalSets: number;
+  totalVolume: number;
+  exerciseCount: number;
+}
+
+export interface VolumeDataPoint {
+  date: string;
+  totalVolume: number;
+  totalSets: number;
+  exerciseCount: number;
+}
+
 export type DietInputGoal = typeof DietInputGoal[keyof typeof DietInputGoal];
 
 
@@ -287,5 +353,14 @@ limit?: number;
 
 export type GetProgressSummaryParams = {
 sessionId: string;
+};
+
+export type GetWorkoutSessionsParams = {
+userSessionId: string;
+limit?: number;
+};
+
+export type GetVolumeHistoryParams = {
+userSessionId: string;
 };
 
