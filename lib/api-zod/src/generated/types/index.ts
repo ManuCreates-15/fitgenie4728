@@ -6,6 +6,10 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './authorizationSessionHeaderParameter';
+export * from './authUser';
+export * from './authUserEnvelope';
+export * from './beginBrowserLoginParams';
 export * from './bmiInput';
 export * from './bmiResult';
 export * from './calorieInput';
@@ -21,6 +25,7 @@ export * from './dietInputDietType';
 export * from './dietInputGoal';
 export * from './dietPlan';
 export * from './dietPlanDailyTotals';
+export * from './errorEnvelope';
 export * from './exercise';
 export * from './exerciseGroup';
 export * from './exerciseInput';
@@ -31,6 +36,7 @@ export * from './getProgressSummaryParams';
 export * from './getVolumeHistoryParams';
 export * from './getWorkoutSessionsParams';
 export * from './getWorkoutStreakParams';
+export * from './handleBrowserLoginCallbackParams';
 export * from './healthStatus';
 export * from './meal';
 export * from './personalRecord';

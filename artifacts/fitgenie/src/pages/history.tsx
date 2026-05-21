@@ -429,7 +429,7 @@ export default function HistoryPage() {
                           </div>
                         </div>
 
-                        {session.exercises && session.exercises.length > 0 && (
+                        {(session as any).exercises && (session as any).exercises.length > 0 && (
                           <div className="border-t border-border bg-background/50 p-4">
                             <Collapsible>
                               <CollapsibleTrigger className="flex items-center text-sm font-medium text-muted-foreground hover:text-foreground transition-colors group w-full">
@@ -437,7 +437,7 @@ export default function HistoryPage() {
                                 View Workout Breakdown
                               </CollapsibleTrigger>
                               <CollapsibleContent className="pt-4 space-y-4">
-                                {session.exercises.map((ex: any, i: number) => (
+                                {(session as any).exercises.map((ex: any, i: number) => (
                                   <div key={i} className="text-sm">
                                     <div className="flex items-center justify-between font-semibold mb-1">
                                       <span>{ex.exerciseName}</span>
