@@ -4,7 +4,13 @@
     "fitgenie": {
       "root": "artifacts/fitgenie",
       "framework": "vite",
-      "outputDirectory": "dist/public"
+      "outputDirectory": "dist/public",
+      "rewrites": [
+        {
+          "source": "/(.*)",
+          "destination": "/index.html"
+        }
+      ]
     },
     "api-server": {
       "root": "artifacts/api-server",
