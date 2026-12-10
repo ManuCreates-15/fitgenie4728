@@ -1,4 +1,4 @@
-import { Switch, Route, Router as WouterRouter } from "wouter";
+import { Switch, Route, Router as WouterRouter, Link } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -16,26 +16,34 @@ const queryClient = new QueryClient();
 
 function Router() {
   return (
-    <Switch>
-      <Route path="/" component={Home} />
-      <Route path="/admin" component={Admin} />
-      <Route path="/plan">
-        <Layout><Plan /></Layout>
-      </Route>
-      <Route path="/diet">
-        <Layout><Diet /></Layout>
-      </Route>
-      <Route path="/progress">
-        <Layout><Progress /></Layout>
-      </Route>
-      <Route path="/history">
-        <Layout><HistoryPage /></Layout>
-      </Route>
-      <Route path="/calculator">
-        <Layout><Calculator /></Layout>
-      </Route>
-      <Route component={NotFound} />
-    </Switch>
+    <>
+      <Switch>
+        <Route path="/" component={Home} />
+        <Route path="/admin" component={Admin} />
+        <Route path="/plan">
+          <Layout><Plan /></Layout>
+        </Route>
+        <Route path="/diet">
+          <Layout><Diet /></Layout>
+        </Route>
+        <Route path="/progress">
+          <Layout><Progress /></Layout>
+        </Route>
+        <Route path="/history">
+          <Layout><HistoryPage /></Layout>
+        </Route>
+        <Route path="/calculator">
+          <Layout><Calculator /></Layout>
+        </Route>
+        <Route component={NotFound} />
+      </Switch>
+      <Link
+        href="/admin"
+        className="fixed right-4 top-4 z-50 rounded-full border border-primary/30 bg-card/90 px-4 py-2 text-xs font-semibold text-foreground shadow-lg backdrop-blur hover:bg-primary hover:text-primary-foreground"
+      >
+        Admin
+      </Link>
+    </>
   );
 }
 
