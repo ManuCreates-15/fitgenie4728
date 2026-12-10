@@ -3,7 +3,8 @@
   "services": {
     "fitgenie": {
       "root": "artifacts/fitgenie",
-      "framework": "vite"
+      "framework": "vite",
+      "outputDirectory": "dist/public"
     },
     "api-server": {
       "root": "artifacts/api-server",
@@ -13,15 +14,21 @@
   "rewrites": [
     {
       "source": "/api",
-      "destination": { "service": "api-server" }
+      "destination": {
+        "service": "api-server"
+      }
     },
     {
       "source": "/api/(.*)",
-      "destination": { "service": "api-server" }
+      "destination": {
+        "service": "api-server"
+      }
     },
     {
       "source": "/(.*)",
-      "destination": { "service": "fitgenie" }
+      "destination": {
+        "service": "fitgenie"
+      }
     }
   ]
 }
