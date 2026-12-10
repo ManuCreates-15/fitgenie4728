@@ -9,6 +9,7 @@ import Diet from "@/pages/diet";
 import Progress from "@/pages/progress";
 import Calculator from "@/pages/calculator";
 import HistoryPage from "@/pages/history";
+import Admin from "@/pages/admin";
 import { Layout } from "@/components/layout";
 
 const queryClient = new QueryClient();
@@ -17,6 +18,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
+      <Route path="/admin" component={Admin} />
       <Route path="/plan">
         <Layout><Plan /></Layout>
       </Route>
