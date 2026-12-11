@@ -179,7 +179,7 @@ router.get("/workout/volume", async (req, res) => {
     return;
   }
 
-  const { userSessionId } = parsed.data;
+  const userSessionId = req.user!.id;
 
   const sessions = await db
     .select()
