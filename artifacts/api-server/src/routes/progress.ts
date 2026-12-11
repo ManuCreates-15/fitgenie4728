@@ -12,7 +12,8 @@ router.get("/progress", async (req, res) => {
     return;
   }
 
-  const { sessionId, limit } = parsed.data;
+  const { limit } = parsed.data;
+  const sessionId = req.user!.id;
   const entries = await db
     .select()
     .from(progressTable)
@@ -35,7 +36,7 @@ router.post("/progress", async (req, res) => {
 
   const data = parsed.data;
   const [entry] = await db.insert(progressTable).values({
-    sessionId: data.sessionId,
+    sessionId: req.user!.id,
     date: data.date,
     weightKg: data.weightKg,
     workoutCompleted: data.workoutCompleted ?? false,
@@ -45,7 +46,7 @@ router.post("/progress", async (req, res) => {
     deadliftKg: data.deadliftKg ?? null,
   }).returning();
 
-  req.log.info({ sessionId: data.sessionId, date: data.date }, "Logged progress entry");
+  req.log.info({ sessionId: req.user!.id, date: data.date }, "Logged progress entry");
   res.status(201).json({ ...entry, createdAt: entry.createdAt.toISOString() });
 });
 
@@ -56,7 +57,7 @@ router.get("/progress/summary", async (req, res) => {
     return;
   }
 
-  const { sessionId } = parsed.data;
+  const sessionId = req.user!.id;
   const entries = await db
     .select()
     .from(progressTable)
