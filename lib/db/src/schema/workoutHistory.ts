@@ -1,8 +1,9 @@
-import { pgTable, serial, text, integer, real, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, serial, text, integer, real, timestamp, varchar } from "drizzle-orm/pg-core";
+import { usersTable } from "./auth";
 
 export const workoutSessionsTable = pgTable("workout_sessions", {
   id: serial("id").primaryKey(),
-  userSessionId: text("user_session_id").notNull(),
+  userSessionId: varchar("user_session_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
   date: text("date").notNull(),
   workoutName: text("workout_name").notNull(),
   notes: text("notes"),
