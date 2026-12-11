@@ -104,9 +104,52 @@ export default function Plan() {
   }
 
   if (isError) {
+    const errorMessage = (error: unknown) =>
+      error instanceof Error ? error.message : "An unexpected request error occurred.";
     return (
-      <div className="p-6 text-center">
-        <p className="text-destructive font-bold text-xl">Failed to generate plan. Please try again.</p>
+      <div className="p-6 text-center max-w-2xl mx-auto space-y-4">
+        <p className="text-destructive font-bold text-xl">Failed to generate your plan.</p>
+        <p className="text-sm text-muted-foreground">
+          The details below identify which request failed. Your account is still signed in.
+        </p>
+        {generateWorkout.isError && (
+          <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-left">
+            <p className="font-semibold">Workout plan</p>
+            <p className="text-sm break-words">{errorMessage(generateWorkout.error)}</p>
+          </div>
+        )}
+        {calculateBmi.isError && (
+          <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-left">
+            <p className="font-semibold">BMI calculation</p>
+            <p className="text-sm break-words">{errorMessage(calculateBmi.error)}</p>
+          </div>
+        )}
+        {calculateCalories.isError && (
+          <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-left">
+            <p className="font-semibold">Calorie calculation</p>
+            <p className="text-sm break-words">{errorMessage(calculateCalories.error)}</p>
+          </div>
+        )}
+        <Button
+          onClick={() => {
+            if (input) {
+              generateWorkout.mutate({ data: input });
+              calculateBmi.mutate({ data: { weightKg: input.weightKg, heightCm: input.heightCm } });
+              calculateCalories.mutate({
+                data: {
+                  weightKg: input.weightKg,
+                  heightCm: input.heightCm,
+                  age: input.age,
+                  gender: input.gender,
+                  activityLevel: "moderately_active",
+                  goal: input.goal,
+                },
+              });
+            }
+          }}
+        >
+          Try again
+        </Button>
       </div>
     );
   }
