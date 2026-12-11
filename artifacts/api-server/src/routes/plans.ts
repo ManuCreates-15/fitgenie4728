@@ -18,11 +18,12 @@ router.get("/plans", async (req, res) => {
     id: savedPlansTable.id,
     planType: savedPlansTable.planType,
     input: savedPlansTable.input,
+    result: savedPlansTable.result,
     createdAt: savedPlansTable.createdAt,
   }).from(savedPlansTable)
     .where(eq(savedPlansTable.userId, req.user!.id))
     .orderBy(desc(savedPlansTable.createdAt))
-    .limit(50);
+    .limit(20);
   res.json(plans.map((plan) => ({ ...plan, createdAt: plan.createdAt.toISOString() })));
 });
 
