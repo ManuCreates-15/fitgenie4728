@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, and } from "drizzle-orm";
 import { db, progressTable } from "@workspace/db";
 import { LogProgressBody, GetProgressEntriesQueryParams, GetProgressSummaryQueryParams, DeleteProgressEntryParams } from "@workspace/api-zod";
 
@@ -89,7 +89,7 @@ router.delete("/progress/:id", async (req, res) => {
     return;
   }
 
-  await db.delete(progressTable).where(eq(progressTable.id, parsed.data.id));
+  await db.delete(progressTable).where(and(eq(progressTable.id, parsed.data.id), eq(progressTable.sessionId, req.user!.id)));
   req.log.info({ id: parsed.data.id }, "Deleted progress entry");
   res.status(204).send();
 });
