@@ -12,7 +12,7 @@ import * as zod from 'zod';
  * @summary Get the currently authenticated user
  */
 export const GetCurrentAuthUserHeader = zod.object({
-  "Authorization": zod.string().optional().describe('Opaque session token — `Bearer <sid>`.')
+  "Authorization": zod.string().optional().describe('Supabase access token — `Bearer <access_token>`.')
 })
 
 export const GetCurrentAuthUserResponse = zod.object({
