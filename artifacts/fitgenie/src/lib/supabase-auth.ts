@@ -31,10 +31,10 @@ export function readAuthSession(): FitGenieSession | null {
   }
 }
 
-function saveAuthSession(session: FitGenieSession | null) {
+function saveAuthSession(session: FitGenieSession | null, notify = true) {
   if (session) localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
   else localStorage.removeItem(STORAGE_KEY);
-  window.dispatchEvent(new Event("fitgenie-auth-change"));
+  if (notify) window.dispatchEvent(new Event("fitgenie-auth-change"));
 }
 
 async function authRequest(path: string, body?: unknown, token?: string) {
@@ -85,6 +85,8 @@ export async function signOut() {
   saveAuthSession(null);
 }
 
+let refreshInFlight: Promise<string | null> | null = null;
+
 export async function getAccessToken(): Promise<string | null> {
   let session = readAuthSession();
   if (!session) return null;
@@ -93,17 +95,26 @@ export async function getAccessToken(): Promise<string | null> {
     saveAuthSession(null);
     return null;
   }
+  if (!refreshInFlight) {
+    refreshInFlight = (async () => {
+      try {
+        const data = await authRequest("token?grant_type=refresh_token", { refresh_token: session!.refresh_token });
+        const refreshed = {
+          ...data,
+          expires_at: Math.floor(Date.now() / 1000) + Number(data.expires_in || 3600),
+        } as FitGenieSession;
+        saveAuthSession(refreshed, false);
+        return refreshed.access_token;
+      } catch {
+        saveAuthSession(null);
+        return null;
+      }
+    })();
+  }
   try {
-    const data = await authRequest("token?grant_type=refresh_token", { refresh_token: session.refresh_token });
-    session = {
-      ...data,
-      expires_at: Math.floor(Date.now() / 1000) + Number(data.expires_in || 3600),
-    } as FitGenieSession;
-    saveAuthSession(session);
-    return session.access_token;
-  } catch {
-    saveAuthSession(null);
-    return null;
+    return await refreshInFlight;
+  } finally {
+    refreshInFlight = null;
   }
 }
 
