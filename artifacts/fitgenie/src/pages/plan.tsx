@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "wouter";
 import { Dumbbell, Activity, Flame, Info, CheckCircle2, ChevronRight, AlertTriangle } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getWorkoutInput } from "@/lib/session";
+import { getAccessToken } from "@/lib/supabase-auth";
 import {
   useGenerateWorkoutPlan,
   useCalculateBmi,
@@ -43,6 +44,24 @@ export default function Plan() {
       });
     }
   }, []);
+
+  const savedPlanSignature = useRef<string | null>(null);
+  useEffect(() => {
+    if (!input || !generateWorkout.data) return;
+    const signature = JSON.stringify(generateWorkout.data);
+    if (savedPlanSignature.current === signature) return;
+    savedPlanSignature.current = signature;
+    void (async () => {
+      const token = await getAccessToken();
+      if (!token) return;
+      const response = await fetch("/api/plans", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ planType: "workout", input, result: generateWorkout.data }),
+      });
+      if (!response.ok) savedPlanSignature.current = null;
+    })().catch(() => { savedPlanSignature.current = null; });
+  }, [generateWorkout.data, input]);
 
   if (!input) {
     return (
