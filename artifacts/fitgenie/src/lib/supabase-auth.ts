@@ -63,7 +63,7 @@ export async function signIn(email: string, password: string) {
 }
 
 export async function signUp(email: string, password: string, fullName: string) {
-  const data = await authRequest("signup", {
+  const data = await authRequest(`signup?redirect_to=${encodeURIComponent(window.location.origin)}`, {
     email,
     password,
     data: { full_name: fullName, first_name: fullName.trim().split(/\s+/)[0] || "" },
