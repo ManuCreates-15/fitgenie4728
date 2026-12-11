@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { useGenerateIndianDietPlan } from "@workspace/api-client-react";
+import { getAccessToken } from "@/lib/supabase-auth";
 
 const dietSchema = z.object({
   weightKg: z.coerce.number().min(30).max(300),
@@ -37,6 +38,21 @@ export default function Diet() {
   }
 
   const dietPlan = mutation.data;
+  const lastSavedDietPlan = useRef<unknown>(null);
+  useEffect(() => {
+    if (!mutation.data || lastSavedDietPlan.current === mutation.data) return;
+    lastSavedDietPlan.current = mutation.data;
+    void (async () => {
+      const token = await getAccessToken();
+      if (!token) return;
+      const response = await fetch("/api/plans", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ planType: "diet", input: form.getValues(), result: mutation.data }),
+      });
+      if (!response.ok) lastSavedDietPlan.current = null;
+    })().catch(() => { lastSavedDietPlan.current = null; });
+  }, [mutation.data]);
 
   return (
     <div className="p-6 md:p-10 max-w-6xl mx-auto space-y-8 pb-20">
