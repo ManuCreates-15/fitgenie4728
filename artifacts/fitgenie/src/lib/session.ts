@@ -1,10 +1,7 @@
+import { readAuthSession } from "@/lib/supabase-auth";
+
 export function getSessionId(): string {
-  let sessionId = localStorage.getItem("fitgenie_session_id");
-  if (!sessionId) {
-    sessionId = crypto.randomUUID();
-    localStorage.setItem("fitgenie_session_id", sessionId);
-  }
-  return sessionId;
+  return readAuthSession()?.user?.id ?? "";
 }
 
 export function saveWorkoutInput(input: any) {
@@ -14,11 +11,7 @@ export function saveWorkoutInput(input: any) {
 export function getWorkoutInput(): any | null {
   const data = localStorage.getItem("fitgenie_workout_input");
   if (data) {
-    try {
-      return JSON.parse(data);
-    } catch (e) {
-      return null;
-    }
+    try { return JSON.parse(data); } catch { return null; }
   }
   return null;
 }
