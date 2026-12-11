@@ -391,24 +391,6 @@ export interface ProgressSummary {
   strengthHistory: ProgressSummaryStrengthHistoryItem[];
 }
 
-/**
- * Opaque session token — `Bearer <sid>`.
- */
-export type AuthorizationSessionHeaderParameter = string;
-
-export type BeginBrowserLoginParams = {
-/**
- * Relative path to redirect to after login (must start with `/`).
- */
-returnTo?: string;
-};
-
-export type HandleBrowserLoginCallbackParams = {
-code?: string;
-state?: string;
-iss?: string;
-};
-
 export type GetProgressEntriesParams = {
 sessionId: string;
 limit?: number;
