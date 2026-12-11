@@ -14,10 +14,12 @@ declare global {
 }
 
 function requiresAccount(path: string) {
-  // This middleware runs before app.use("/api", router), so Express exposes
-  // paths without the /api mount prefix here.
-  return path.startsWith("/progress") ||
-    /^\/workout\/(sessions|volume|prs|streak)(\/|$)/.test(path);
+  // This middleware is mounted globally before the /api router, so req.path
+  // normally still includes the /api prefix. Normalize both forms to keep
+  // this guard correct if the middleware is mounted differently later.
+  const apiPath = path.startsWith("/api/") ? path.slice(4) : path;
+  return /^\/progress(?:\/|$)/.test(apiPath) ||
+    /^\/workout\/(sessions|volume|prs|streak)(?:\/|$)/.test(apiPath);
 }
 
 export async function authMiddleware(req: Request, res: Response, next: NextFunction) {
