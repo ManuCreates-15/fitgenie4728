@@ -12,6 +12,7 @@ import { saveWorkoutInput, getSessionId } from "@/lib/session";
 import { useGetWorkoutStreak, getGetWorkoutStreakQueryKey } from "@workspace/api-client-react";
 import { AuthPanel } from "@/components/auth-panel";
 import { useAuth } from "@/hooks/use-auth";
+import { getAccessToken } from "@/lib/supabase-auth";
 
 const formSchema = z.object({
   goal: z.enum(["muscle_gain", "fat_loss", "strength", "general_fitness"]),
@@ -139,9 +140,29 @@ export default function Home() {
     },
   });
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
+  async function onSubmit(values: z.infer<typeof formSchema>) {
     if (!isAuthenticated) return;
     saveWorkoutInput(values);
+    const token = await getAccessToken();
+    if (token) {
+      try {
+        await fetch("/api/profile", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+          body: JSON.stringify({
+            heightCm: values.heightCm,
+            weightKg: values.weightKg,
+            age: values.age,
+            gender: values.gender,
+            fitnessGoal: values.goal,
+            experienceLevel: values.experienceLevel,
+            workoutDaysPerWeek: values.workoutDaysPerWeek,
+          }),
+        });
+      } catch {
+        // The workout flow remains available if profile syncing is temporarily unavailable.
+      }
+    }
     setLocation("/plan");
   }
 
