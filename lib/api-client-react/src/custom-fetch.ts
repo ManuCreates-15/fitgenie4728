@@ -349,13 +349,40 @@ export async function customFetch<T = unknown>(
     headers.set("accept", DEFAULT_JSON_ACCEPT);
   }
 
-  // Attach bearer token when an auth getter is configured and no
-  // Authorization header has been explicitly provided.
-  if (_authTokenGetter && !headers.has("authorization")) {
-    const token = await _authTokenGetter();
-    if (token) {
-      headers.set("authorization", `Bearer ${token}`);
+  // Attach a Supabase bearer token to API requests. The configured getter
+  // normally handles token refresh. The localStorage fallback also covers
+  // cases where the app and generated client resolve separate module copies.
+  if (!headers.has("authorization")) {
+    let token: string | null = null;
+    if (_authTokenGetter) {
+      try {
+        token = await _authTokenGetter();
+      } catch {
+        // Fall through to the persisted session as a best-effort fallback.
+      }
     }
+
+    if (!token && typeof localStorage !== "undefined") {
+      try {
+        const rawSession = localStorage.getItem("fitgenie_auth_session");
+        if (rawSession) {
+          const session = JSON.parse(rawSession) as {
+            access_token?: unknown;
+            expires_at?: unknown;
+          };
+          const isUsable =
+            typeof session.access_token === "string" &&
+            session.access_token.length > 0 &&
+            (typeof session.expires_at !== "number" ||
+              session.expires_at > Math.floor(Date.now() / 1000) + 30);
+          if (isUsable) token = session.access_token;
+        }
+      } catch {
+        // Ignore malformed local session data; the API will return 401.
+      }
+    }
+
+    if (token) headers.set("authorization", `Bearer ${token}`);
   }
 
   const requestInfo = { method, url: resolveUrl(input) };
