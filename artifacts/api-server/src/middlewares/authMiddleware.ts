@@ -18,8 +18,10 @@ function requiresAccount(path: string) {
   // normally still includes the /api prefix. Normalize both forms to keep
   // this guard correct if the middleware is mounted differently later.
   const apiPath = path.startsWith("/api/") ? path.slice(4) : path;
-  return /^\/progress(?:\/|$)/.test(apiPath) ||
-    /^\/workout\/(sessions|volume|prs|streak)(?:\/|$)/.test(apiPath);
+  return /^\/(profile|plans)(?:\/|$)/.test(apiPath) ||
+    /^\/diet\/indian(?:\/|$)/.test(apiPath) ||
+    /^\/workout\/(generate|sessions|volume|prs|streak)(?:\/|$)/.test(apiPath) ||
+    /^\/progress(?:\/|$)/.test(apiPath);
 }
 
 export async function authMiddleware(req: Request, res: Response, next: NextFunction) {
