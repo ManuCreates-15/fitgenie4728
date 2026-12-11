@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { eq, desc, sql } from "drizzle-orm";
+import { eq, desc, sql, and } from "drizzle-orm";
 import { db, workoutSessionsTable, workoutSetsTable } from "@workspace/db";
 import {
   LogWorkoutSessionBody,
@@ -122,7 +122,7 @@ router.get("/workout/sessions/:id", async (req, res) => {
   const session = await db
     .select()
     .from(workoutSessionsTable)
-    .where(eq(workoutSessionsTable.id, parsed.data.id))
+    .where(and(eq(workoutSessionsTable.id, parsed.data.id), eq(workoutSessionsTable.userSessionId, req.user!.id)))
     .limit(1);
 
   if (session.length === 0) {
@@ -165,7 +165,7 @@ router.delete("/workout/sessions/:id", async (req, res) => {
     return;
   }
 
-  await db.delete(workoutSessionsTable).where(eq(workoutSessionsTable.id, parsed.data.id));
+  await db.delete(workoutSessionsTable).where(and(eq(workoutSessionsTable.id, parsed.data.id), eq(workoutSessionsTable.userSessionId, req.user!.id)));
   req.log.info({ id: parsed.data.id }, "Deleted workout session");
   res.status(204).send();
 });
