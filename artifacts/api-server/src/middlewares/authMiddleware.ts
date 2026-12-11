@@ -70,15 +70,5 @@ export async function authMiddleware(req: Request, res: Response, next: NextFunc
     return;
   }
 
-  // The authenticated Supabase user ID is authoritative; never trust client-supplied owner IDs.
-  if (req.user) {
-    const query = req.query as Record<string, unknown>;
-    query.userSessionId = req.user.id;
-    query.sessionId = req.user.id;
-    if (req.body && typeof req.body === "object") {
-      req.body.userSessionId = req.user.id;
-      req.body.sessionId = req.user.id;
-    }
-  }
   next();
 }
