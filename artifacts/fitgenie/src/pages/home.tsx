@@ -10,6 +10,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { saveWorkoutInput, getSessionId } from "@/lib/session";
 import { useGetWorkoutStreak, getGetWorkoutStreakQueryKey } from "@workspace/api-client-react";
+import { AuthPanel } from "@/components/auth-panel";
+import { useAuth } from "@/hooks/use-auth";
 
 const formSchema = z.object({
   goal: z.enum(["muscle_gain", "fat_loss", "strength", "general_fitness"]),
@@ -111,6 +113,7 @@ function GymBackground() {
 
 export default function Home() {
   const [, setLocation] = useLocation();
+  const { isAuthenticated } = useAuth();
   const sessionId = getSessionId();
 
   const { data: streakData } = useGetWorkoutStreak(
@@ -137,6 +140,7 @@ export default function Home() {
   });
 
   function onSubmit(values: z.infer<typeof formSchema>) {
+    if (!isAuthenticated) return;
     saveWorkoutInput(values);
     setLocation("/plan");
   }
@@ -164,6 +168,7 @@ export default function Home() {
             <p className="text-lg text-muted-foreground leading-relaxed max-w-md">
               No generic templates. Get a hyper-personalized, science-backed workout plan built specifically for your goals, body, and schedule.
             </p>
+            <div className="max-w-md"><AuthPanel /></div>
 
             {/* Streak Widget */}
             {streakData && (
@@ -367,8 +372,8 @@ export default function Home() {
                     />
                   </div>
 
-                  <Button type="submit" className="w-full h-12 text-lg font-bold mt-4 shadow-[0_0_20px_rgba(255,69,0,0.4)]">
-                    GENERATE PLAN <ArrowRight className="ml-2 w-5 h-5" />
+                  <Button type="submit" disabled={!isAuthenticated} className="w-full h-12 text-lg font-bold mt-4 shadow-[0_0_20px_rgba(255,69,0,0.4)]">
+                    {isAuthenticated ? "GENERATE PLAN" : "SIGN IN TO GENERATE"} <ArrowRight className="ml-2 w-5 h-5" />
                   </Button>
                 </form>
               </Form>
