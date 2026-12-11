@@ -12,7 +12,7 @@ router.get("/workout/prs", async (req, res) => {
     return;
   }
 
-  const { userSessionId } = parsed.data;
+  const userSessionId = req.user!.id;
 
   // Get all sessions for this user
   const sessions = await db
