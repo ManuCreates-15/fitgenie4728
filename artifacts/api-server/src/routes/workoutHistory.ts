@@ -17,7 +17,8 @@ router.get("/workout/sessions", async (req, res) => {
     res.status(400).json({ error: "userSessionId is required" });
     return;
   }
-  const { userSessionId, limit } = parsed.data;
+  const { limit } = parsed.data;
+  const userSessionId = req.user!.id;
 
   const sessions = await db
     .select()
@@ -69,7 +70,8 @@ router.post("/workout/sessions", async (req, res) => {
     return;
   }
 
-  const { userSessionId, date, workoutName, notes, exercises } = parsed.data;
+  const { date, workoutName, notes, exercises } = parsed.data;
+  const userSessionId = req.user!.id;
 
   const [session] = await db
     .insert(workoutSessionsTable)
