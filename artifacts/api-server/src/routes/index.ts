@@ -9,6 +9,8 @@ import streakRouter from "./streak";
 import calculatorRouter from "./calculator";
 import progressRouter from "./progress";
 import dietRouter from "./diet";
+import profileRouter from "./profile";
+import plansRouter from "./plans";
 
 const router: IRouter = Router();
 
@@ -22,5 +24,7 @@ router.use(streakRouter);
 router.use(calculatorRouter);
 router.use(progressRouter);
 router.use(dietRouter);
+router.use(profileRouter);
+router.use(plansRouter);
 
 export default router;
